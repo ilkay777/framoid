@@ -1240,6 +1240,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
 (async () => {
   const GODS = ["rodim", "aromi", "mir", "ora", "idrom", "doria"];
   const FB = window.FramoidBalance;
+  FB.addStyle(); // the cards use its orb and stance dots
   FB.loadMaster(window.FRAMOID_BASE + "/balance.json");
   // Toolbar (list mode): search by title and statement, filter by the weighted result.
   let q = "", filter = "all";
