@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Explore · Framoid</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Framoid: a Subject considered by six paired gods, held together by Framoid, the Undivided Source.">
+<title>Explore · Pantheon</title>
+<link rel="icon" href="/pantheon/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/pantheon/favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/pantheon/apple-touch-icon.png">
+<link rel="manifest" href="/pantheon/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Pantheon">
+<!-- preview -->
+<meta name="description" content="Pantheon: a Subject considered by six paired gods, held together by Framoid, the Undivided Source.">
 <style>
 :root {
   --bg: #eceef4; --ink: #14151a; --muted: #5c606e;
@@ -86,7 +89,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
 <div class="fields" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main>
   <header class="glass">
-    <h1>Framoid</h1>
+    <h1>Pantheon</h1>
     <p class="lede">Reflections on one Subject at a time. Six gods, in three reciprocal pairs, each give a Reading; Framoid, the Undivided Source, holds them together without ranking or resolving them.</p>
     <div class="gods" aria-label="The gods">
       <span style="--c:var(--rodim)">Rodim</span><span style="--c:var(--aromi)">Aromi</span>
@@ -110,6 +113,8 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
 (function () {
   "use strict";
   if (window.FramoidBalance) return;
+  // Where the Pantheon app lives on its domain; every link and data path starts with it (tools/publish.py has the same).
+  window.FRAMOID_BASE = "/pantheon";
   const GODS = ["rodim", "mir", "idrom", "aromi", "ora", "doria"];
   const NAME = { rodim: "Rodim", aromi: "Aromi", mir: "Mir", ora: "Ora", idrom: "Idrom", doria: "Doria" };
   const ANG = { rodim: -150, mir: -90, idrom: -30, aromi: 30, ora: 90, doria: 150 }; // as on the Subject dial
@@ -556,7 +561,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
 (function () {
   "use strict";
   if (window.FramoidBar) return;
-  const THEME = "framoid.theme";
+  const THEME = "framoid.theme", BASE = window.FRAMOID_BASE || "";
   const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
   const ICON = {
     home: svg('<path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1v-9"/>'),
@@ -685,7 +690,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
     if (window.FramoidAccount && window.FramoidAccount.preload && !window.FramoidAccount.state().signedIn) window.FramoidAccount.preload();
     const draw = () => `<h3>Appearance</h3><div class="fopts" role="group" aria-label="Appearance">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]
       .map(([v, l]) => `<button type="button" data-theme-set="${v}" aria-pressed="${getTheme() === v}">${l}</button>`).join("")}</div>
-      <div class="fsep"></div>${accountItem()}<button type="button" class="fitem" data-about>About Framoid</button>`;
+      <div class="fsep"></div>${accountItem()}<button type="button" class="fitem" data-about>About Pantheon</button>`;
     menu(anchor, draw(), (e, el) => {
       if (e.target.closest("[data-about]")) { closeMenu(); return about(); }
       if (e.target.closest("[data-account]")) { closeMenu(); return window.FramoidAccount && window.FramoidAccount.open(); }
@@ -711,8 +716,8 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
     const scrim = document.createElement("div");
     scrim.className = "fb-scrim";
     scrim.innerHTML = `<div class="fb-sheet fabout" role="dialog" aria-modal="true" aria-labelledby="fa-title">
-      <h2 id="fa-title">About Framoid</h2>
-      <p>Framoid considers one Subject at a time through six paired gods. Each god gives a Reading as one pure, one-sided force; Framoid holds the six together without ranking or resolving them.</p>
+      <h2 id="fa-title">About Pantheon</h2>
+      <p>Pantheon considers one Subject at a time through six paired gods. Each god gives a Reading as one pure, one-sided force; Framoid holds the six together without ranking or resolving them.</p>
       <h3>Mostly AI-generated</h3>
       <p>The Readings and Framoid's reflections are written with an AI model (Claude, by Anthropic), then chosen and published by a person. They can contain mistakes or one-sided claims.</p>
       <h3>Not advice</h3>
@@ -817,7 +822,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
     // "tune" (the dial in the middle, tuning the balance): only Home stays.
     const place = () => {
       back.hidden = mode !== "reader"; if (nav) nav.hidden = mode === "reader";
-      const ex = nav && nav.querySelector('[href="/explore/"]'); if (ex) ex.hidden = mode === "tune";
+      const ex = nav && nav.querySelector('[href$="/explore/"]'); if (ex) ex.hidden = mode === "tune";
       const facts = bottom.querySelector(".facts"); if (facts) facts.hidden = mode === "tune";
     };
     place();
@@ -829,7 +834,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
   // Home and Explore, side by side; the current one is marked.
   function navIsland(current) {
     const a = (id, href, icon, label) => `<a href="${href}" class="fnavb" aria-label="${label}" title="${label}"${current === id ? ' aria-current="page"' : ""}>${ICON[icon]}</a>`;
-    return island(`${a("home", "/", "home", "Home")}${a("explore", "/explore/", "explore", "Explore")}`, "fnav");
+    return island(`${a("home", BASE + "/", "home", "Home")}${a("explore", BASE + "/explore/", "explore", "Explore")}`, "fnav");
   }
 
   window.FramoidBar = { list, feed, share, toast, setTheme, getTheme, about, disclaimerLine, ICON };
@@ -1153,7 +1158,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
   function ensure() {
     if (refl || loading) return loading;
     // A failed fetch never wipes a list the page already handed over (setReflections).
-    return loading = fetch("/reflections.json", { cache: "no-cache" }).then(r => r.json()).then(j => { if (!refl) setReflections(j.reflections); }).catch(() => { if (!refl) refl = {}; });
+    return loading = fetch((window.FRAMOID_BASE || "") + "/reflections.json", { cache: "no-cache" }).then(r => r.json()).then(j => { if (!refl) setReflections(j.reflections); }).catch(() => { if (!refl) refl = {}; });
   }
 
   const signedIn = () => !!(A() && A().state().signedIn);
@@ -1235,7 +1240,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
 (async () => {
   const GODS = ["rodim", "aromi", "mir", "ora", "idrom", "doria"];
   const FB = window.FramoidBalance;
-  FB.loadMaster("/balance.json");
+  FB.loadMaster(window.FRAMOID_BASE + "/balance.json");
   // Toolbar (list mode): search by title and statement, filter by the weighted result.
   let q = "", filter = "all";
   document.getElementById("foot").innerHTML = window.FramoidBar.disclaimerLine();
@@ -1245,7 +1250,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = d => { const t = Date.parse(d + "T12:00:00"); return isNaN(t) ? esc(d) : new Date(t).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); };
   let items = [];
-  try { items = (await (await fetch("/reflections.json", { cache: "no-cache" })).json()).reflections || []; }
+  try { items = (await (await fetch(window.FRAMOID_BASE + "/reflections.json", { cache: "no-cache" })).json()).reflections || []; }
   catch (e) { list.innerHTML = '<div class="glass empty">The Reflections could not be loaded.</div>'; return; }
   if (!items.length) { list.innerHTML = '<div class="glass empty">No Reflections published yet.</div>'; return; }
   // Each card: the gods' stances as dots, then Framoid's centre filled by the current balance of the gods.
@@ -1263,7 +1268,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
       `<b style="--c:var(--${g})" title="${NAME[g]} ${st[g]}">${FB.dot(st[g])}</b>`).join("")}</span>
       ${FB.orb(t)}</div>` : "";
     const date = r.date ? `<span class="date">${fmt(r.date)}</span>` : "";
-    return `<a class="card glass" href="/r/${encodeURIComponent(r.slug)}/">
+    return `<a class="card glass" href="${window.FRAMOID_BASE}/r/${encodeURIComponent(r.slug)}/">
       <h2>${esc(r.title)}</h2><p>${esc(r.statement)}</p>${dots || date ? `<div class="foot">${dots}${date}</div>` : ""}</a>`;
   }).join("") : '<div class="glass empty">${filter === "saved" && !q ? "Nothing saved yet. Open a Reflection and tap the bookmark to save it." : "No Reflections match."}</div>'; };
   render();

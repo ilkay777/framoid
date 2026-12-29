@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Framoid Studio</title>
+<title>Framoid – Studio</title>
 <style>
 :root {
   --bg: #eceef4; --ink: #14151a; --muted: #5c606e;
@@ -210,6 +210,8 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
 (function () {
   "use strict";
   if (window.FramoidBalance) return;
+  // Where the Pantheon app lives on its domain; every link and data path starts with it (tools/publish.py has the same).
+  window.FRAMOID_BASE = "/pantheon";
   const GODS = ["rodim", "mir", "idrom", "aromi", "ora", "doria"];
   const NAME = { rodim: "Rodim", aromi: "Aromi", mir: "Mir", ora: "Ora", idrom: "Idrom", doria: "Doria" };
   const ANG = { rodim: -150, mir: -90, idrom: -30, aromi: 30, ora: 90, doria: 150 }; // as on the Subject dial
@@ -656,7 +658,7 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
 (function () {
   "use strict";
   if (window.FramoidBar) return;
-  const THEME = "framoid.theme";
+  const THEME = "framoid.theme", BASE = window.FRAMOID_BASE || "";
   const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
   const ICON = {
     home: svg('<path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1v-9"/>'),
@@ -785,7 +787,7 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
     if (window.FramoidAccount && window.FramoidAccount.preload && !window.FramoidAccount.state().signedIn) window.FramoidAccount.preload();
     const draw = () => `<h3>Appearance</h3><div class="fopts" role="group" aria-label="Appearance">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]
       .map(([v, l]) => `<button type="button" data-theme-set="${v}" aria-pressed="${getTheme() === v}">${l}</button>`).join("")}</div>
-      <div class="fsep"></div>${accountItem()}<button type="button" class="fitem" data-about>About Framoid</button>`;
+      <div class="fsep"></div>${accountItem()}<button type="button" class="fitem" data-about>About Pantheon</button>`;
     menu(anchor, draw(), (e, el) => {
       if (e.target.closest("[data-about]")) { closeMenu(); return about(); }
       if (e.target.closest("[data-account]")) { closeMenu(); return window.FramoidAccount && window.FramoidAccount.open(); }
@@ -811,8 +813,8 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
     const scrim = document.createElement("div");
     scrim.className = "fb-scrim";
     scrim.innerHTML = `<div class="fb-sheet fabout" role="dialog" aria-modal="true" aria-labelledby="fa-title">
-      <h2 id="fa-title">About Framoid</h2>
-      <p>Framoid considers one Subject at a time through six paired gods. Each god gives a Reading as one pure, one-sided force; Framoid holds the six together without ranking or resolving them.</p>
+      <h2 id="fa-title">About Pantheon</h2>
+      <p>Pantheon considers one Subject at a time through six paired gods. Each god gives a Reading as one pure, one-sided force; Framoid holds the six together without ranking or resolving them.</p>
       <h3>Mostly AI-generated</h3>
       <p>The Readings and Framoid's reflections are written with an AI model (Claude, by Anthropic), then chosen and published by a person. They can contain mistakes or one-sided claims.</p>
       <h3>Not advice</h3>
@@ -917,7 +919,7 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
     // "tune" (the dial in the middle, tuning the balance): only Home stays.
     const place = () => {
       back.hidden = mode !== "reader"; if (nav) nav.hidden = mode === "reader";
-      const ex = nav && nav.querySelector('[href="/explore/"]'); if (ex) ex.hidden = mode === "tune";
+      const ex = nav && nav.querySelector('[href$="/explore/"]'); if (ex) ex.hidden = mode === "tune";
       const facts = bottom.querySelector(".facts"); if (facts) facts.hidden = mode === "tune";
     };
     place();
@@ -929,7 +931,7 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
   // Home and Explore, side by side; the current one is marked.
   function navIsland(current) {
     const a = (id, href, icon, label) => `<a href="${href}" class="fnavb" aria-label="${label}" title="${label}"${current === id ? ' aria-current="page"' : ""}>${ICON[icon]}</a>`;
-    return island(`${a("home", "/", "home", "Home")}${a("explore", "/explore/", "explore", "Explore")}`, "fnav");
+    return island(`${a("home", BASE + "/", "home", "Home")}${a("explore", BASE + "/explore/", "explore", "Explore")}`, "fnav");
   }
 
   window.FramoidBar = { list, feed, share, toast, setTheme, getTheme, about, disclaimerLine, ICON };
@@ -1253,7 +1255,7 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
   function ensure() {
     if (refl || loading) return loading;
     // A failed fetch never wipes a list the page already handed over (setReflections).
-    return loading = fetch("/reflections.json", { cache: "no-cache" }).then(r => r.json()).then(j => { if (!refl) setReflections(j.reflections); }).catch(() => { if (!refl) refl = {}; });
+    return loading = fetch((window.FRAMOID_BASE || "") + "/reflections.json", { cache: "no-cache" }).then(r => r.json()).then(j => { if (!refl) setReflections(j.reflections); }).catch(() => { if (!refl) refl = {}; });
   }
 
   const signedIn = () => !!(A() && A().state().signedIn);
@@ -1336,7 +1338,7 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
   "use strict";
   const REPO_NEW = "https://github.com/ilkay777/framoid/new/main/inbox";
   const REPO_EDIT = "https://github.com/ilkay777/framoid/edit/main/r"; // a published page's own file
-  const SITE = "https://framoid.com";
+  const SITE = "https://framoid.com/pantheon";
   const FIRST_NUMBER = 6; // Reflections 1-5 were made before the Studio
   const GODS = ["rodim", "aromi", "mir", "ora", "idrom", "doria"];
   const PAIRS = { decision_adaptation: ["rodim", "aromi"], mind_matter: ["mir", "ora"], structure_harmony: ["idrom", "doria"] };
@@ -1706,8 +1708,8 @@ Apply the instruction and follow every rule above. Change only what the instruct
     // Framoid's balance goes in too, so the preview's centre is weighted as on the site; "fixed" hides the reader's button.
     const bal = JSON.stringify({ weights: window.FramoidBalance.master(), fixed: true });
     const block = `<script id="reflection" type="application/json">${json}<\/script><script id="balance" type="application/json">${bal}<\/script>`;
-    const title = esc("Framoid Reflection " + cur.number + ": " + cur.reflection.subject.title);
-    $("frame").srcdoc = files.template.replace("<title>Framoid Reflection</title>", "<title>" + title + "</title>").replace("<body>", "<body>" + block);
+    const title = esc("Pantheon Reflection " + cur.number + ": " + cur.reflection.subject.title);
+    $("frame").srcdoc = files.template.replace("<title>Pantheon Reflection</title>", "<title>" + title + "</title>").replace("<body>", "<body>" + block);
   }
 
   /* ---------- sheets ---------- */
@@ -1860,7 +1862,7 @@ Apply the instruction and follow every rule above. Change only what the instruct
         await pushToSite(sel);
         await markSent(sel);
         busy = false;
-        $("sheet").innerHTML = `<h2>Published</h2><p class="small">Committed ${sel.length} Reflection${sel.length > 1 ? "s" : ""} (${sel.map(it => esc(it.number)).join(", ")}). They'll be live on <a href="${esc(SITE)}" target="_blank" rel="noopener">${esc(SITE.replace("https://", ""))}</a> in about two minutes.</p>
+        $("sheet").innerHTML = `<h2>Published</h2><p class="small">Committed ${sel.length} Reflection${sel.length > 1 ? "s" : ""} (${sel.map(it => esc(it.number)).join(", ")}). They'll be live on <a href="${esc(SITE)}/" target="_blank" rel="noopener">${esc(SITE.replace("https://", ""))}</a> in about two minutes.</p>
           <div class="row"><button class="primary" id="b-ok">Done</button></div>`;
         $("b-ok").onclick = closeSheet;
       } catch (e) {
@@ -1951,7 +1953,7 @@ Apply the instruction and follow every rule above. Change only what the instruct
   $("bulk").onclick = () => { if (!busy) bulkSheet(); };
 
   /* ---------- Framoid's balance (master profile) ---------- */
-  // Kept in the Studio's database (settings/balance) and published as /balance.json on framoid.com,
+  // Kept in the Studio's database (settings/balance) and published as /pantheon/balance.json on framoid.com,
   // where every page reads it; readers may then change it for themselves.
   const round = w => Object.fromEntries(GODS.map(g => [g, Math.round(w[g] * 1000) / 1000]));
   async function loadBalance() {

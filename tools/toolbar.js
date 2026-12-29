@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (window.FramoidBar) return;
-  const THEME = "framoid.theme";
+  const THEME = "framoid.theme", BASE = window.FRAMOID_BASE || "";
   const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
   const ICON = {
     home: svg('<path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1v-9"/>'),
@@ -135,7 +135,7 @@
     if (window.FramoidAccount && window.FramoidAccount.preload && !window.FramoidAccount.state().signedIn) window.FramoidAccount.preload();
     const draw = () => `<h3>Appearance</h3><div class="fopts" role="group" aria-label="Appearance">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]
       .map(([v, l]) => `<button type="button" data-theme-set="${v}" aria-pressed="${getTheme() === v}">${l}</button>`).join("")}</div>
-      <div class="fsep"></div>${accountItem()}<button type="button" class="fitem" data-about>About Framoid</button>`;
+      <div class="fsep"></div>${accountItem()}<button type="button" class="fitem" data-about>About Pantheon</button>`;
     menu(anchor, draw(), (e, el) => {
       if (e.target.closest("[data-about]")) { closeMenu(); return about(); }
       if (e.target.closest("[data-account]")) { closeMenu(); return window.FramoidAccount && window.FramoidAccount.open(); }
@@ -161,8 +161,8 @@
     const scrim = document.createElement("div");
     scrim.className = "fb-scrim";
     scrim.innerHTML = `<div class="fb-sheet fabout" role="dialog" aria-modal="true" aria-labelledby="fa-title">
-      <h2 id="fa-title">About Framoid</h2>
-      <p>Framoid considers one Subject at a time through six paired gods. Each god gives a Reading as one pure, one-sided force; Framoid holds the six together without ranking or resolving them.</p>
+      <h2 id="fa-title">About Pantheon</h2>
+      <p>Pantheon considers one Subject at a time through six paired gods. Each god gives a Reading as one pure, one-sided force; Framoid holds the six together without ranking or resolving them.</p>
       <h3>Mostly AI-generated</h3>
       <p>The Readings and Framoid's reflections are written with an AI model (Claude, by Anthropic), then chosen and published by a person. They can contain mistakes or one-sided claims.</p>
       <h3>Not advice</h3>
@@ -267,7 +267,7 @@
     // "tune" (the dial in the middle, tuning the balance): only Home stays.
     const place = () => {
       back.hidden = mode !== "reader"; if (nav) nav.hidden = mode === "reader";
-      const ex = nav && nav.querySelector('[href="/explore/"]'); if (ex) ex.hidden = mode === "tune";
+      const ex = nav && nav.querySelector('[href$="/explore/"]'); if (ex) ex.hidden = mode === "tune";
       const facts = bottom.querySelector(".facts"); if (facts) facts.hidden = mode === "tune";
     };
     place();
@@ -279,7 +279,7 @@
   // Home and Explore, side by side; the current one is marked.
   function navIsland(current) {
     const a = (id, href, icon, label) => `<a href="${href}" class="fnavb" aria-label="${label}" title="${label}"${current === id ? ' aria-current="page"' : ""}>${ICON[icon]}</a>`;
-    return island(`${a("home", "/", "home", "Home")}${a("explore", "/explore/", "explore", "Explore")}`, "fnav");
+    return island(`${a("home", BASE + "/", "home", "Home")}${a("explore", BASE + "/explore/", "explore", "Explore")}`, "fnav");
   }
 
   window.FramoidBar = { list, feed, share, toast, setTheme, getTheme, about, disclaimerLine, ICON };

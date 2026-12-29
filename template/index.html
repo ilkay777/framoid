@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Framoid Reflection</title>
+<title>Pantheon Reflection</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/pantheon/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/pantheon/favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/pantheon/apple-touch-icon.png">
+<link rel="manifest" href="/pantheon/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Pantheon">
 <style>
 /* Layout: one screen. Home is an endless feed of Reflections (one per swipe) with the dial fixed beneath it;
    the dial follows the Reflection in view. A god or Framoid on the dial opens that pair or Framoid's reflection,
@@ -335,6 +337,8 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
 (function () {
   "use strict";
   if (window.FramoidBalance) return;
+  // Where the Pantheon app lives on its domain; every link and data path starts with it (tools/publish.py has the same).
+  window.FRAMOID_BASE = "/pantheon";
   const GODS = ["rodim", "mir", "idrom", "aromi", "ora", "doria"];
   const NAME = { rodim: "Rodim", aromi: "Aromi", mir: "Mir", ora: "Ora", idrom: "Idrom", doria: "Doria" };
   const ANG = { rodim: -150, mir: -90, idrom: -30, aromi: 30, ora: 90, doria: 150 }; // as on the Subject dial
@@ -781,7 +785,7 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
 (function () {
   "use strict";
   if (window.FramoidBar) return;
-  const THEME = "framoid.theme";
+  const THEME = "framoid.theme", BASE = window.FRAMOID_BASE || "";
   const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
   const ICON = {
     home: svg('<path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1v-9"/>'),
@@ -910,7 +914,7 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
     if (window.FramoidAccount && window.FramoidAccount.preload && !window.FramoidAccount.state().signedIn) window.FramoidAccount.preload();
     const draw = () => `<h3>Appearance</h3><div class="fopts" role="group" aria-label="Appearance">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]]
       .map(([v, l]) => `<button type="button" data-theme-set="${v}" aria-pressed="${getTheme() === v}">${l}</button>`).join("")}</div>
-      <div class="fsep"></div>${accountItem()}<button type="button" class="fitem" data-about>About Framoid</button>`;
+      <div class="fsep"></div>${accountItem()}<button type="button" class="fitem" data-about>About Pantheon</button>`;
     menu(anchor, draw(), (e, el) => {
       if (e.target.closest("[data-about]")) { closeMenu(); return about(); }
       if (e.target.closest("[data-account]")) { closeMenu(); return window.FramoidAccount && window.FramoidAccount.open(); }
@@ -936,8 +940,8 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
     const scrim = document.createElement("div");
     scrim.className = "fb-scrim";
     scrim.innerHTML = `<div class="fb-sheet fabout" role="dialog" aria-modal="true" aria-labelledby="fa-title">
-      <h2 id="fa-title">About Framoid</h2>
-      <p>Framoid considers one Subject at a time through six paired gods. Each god gives a Reading as one pure, one-sided force; Framoid holds the six together without ranking or resolving them.</p>
+      <h2 id="fa-title">About Pantheon</h2>
+      <p>Pantheon considers one Subject at a time through six paired gods. Each god gives a Reading as one pure, one-sided force; Framoid holds the six together without ranking or resolving them.</p>
       <h3>Mostly AI-generated</h3>
       <p>The Readings and Framoid's reflections are written with an AI model (Claude, by Anthropic), then chosen and published by a person. They can contain mistakes or one-sided claims.</p>
       <h3>Not advice</h3>
@@ -1042,7 +1046,7 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
     // "tune" (the dial in the middle, tuning the balance): only Home stays.
     const place = () => {
       back.hidden = mode !== "reader"; if (nav) nav.hidden = mode === "reader";
-      const ex = nav && nav.querySelector('[href="/explore/"]'); if (ex) ex.hidden = mode === "tune";
+      const ex = nav && nav.querySelector('[href$="/explore/"]'); if (ex) ex.hidden = mode === "tune";
       const facts = bottom.querySelector(".facts"); if (facts) facts.hidden = mode === "tune";
     };
     place();
@@ -1054,7 +1058,7 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
   // Home and Explore, side by side; the current one is marked.
   function navIsland(current) {
     const a = (id, href, icon, label) => `<a href="${href}" class="fnavb" aria-label="${label}" title="${label}"${current === id ? ' aria-current="page"' : ""}>${ICON[icon]}</a>`;
-    return island(`${a("home", "/", "home", "Home")}${a("explore", "/explore/", "explore", "Explore")}`, "fnav");
+    return island(`${a("home", BASE + "/", "home", "Home")}${a("explore", BASE + "/explore/", "explore", "Explore")}`, "fnav");
   }
 
   window.FramoidBar = { list, feed, share, toast, setTheme, getTheme, about, disclaimerLine, ICON };
@@ -1378,7 +1382,7 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
   function ensure() {
     if (refl || loading) return loading;
     // A failed fetch never wipes a list the page already handed over (setReflections).
-    return loading = fetch("/reflections.json", { cache: "no-cache" }).then(r => r.json()).then(j => { if (!refl) setReflections(j.reflections); }).catch(() => { if (!refl) refl = {}; });
+    return loading = fetch((window.FRAMOID_BASE || "") + "/reflections.json", { cache: "no-cache" }).then(r => r.json()).then(j => { if (!refl) setReflections(j.reflections); }).catch(() => { if (!refl) refl = {}; });
   }
 
   const signedIn = () => !!(A() && A().state().signedIn);
@@ -1486,9 +1490,10 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
   const FB = window.FramoidBalance;
 
   /* ---------- data ---------- */
-  // On framoid.com every page is this app: "/" starts at the newest Reflection, "/r/<slug>/" at that one.
-  // The feed comes from /reflections.json; each Reflection's full text from /r/<slug>/reflection.json when needed.
+  // Under framoid.com/pantheon/ (BASE) every page is this app: BASE/ starts at the newest Reflection, BASE/r/<slug>/ at
+  // that one. The feed comes from BASE/reflections.json; each Reflection's full text from BASE/r/<slug>/reflection.json.
   // The Studio (and the template preview) put one Reflection inline: <script id="reflection" type="application/json">.
+  const BASE = window.FRAMOID_BASE || "";
   const inline = document.getElementById("reflection");
   const ONSITE = !inline && /^https?:$/.test(location.protocol);
   const pathSlug = (location.pathname.match(/\/r\/([^/]+)\/(index\.html)?$/) || [])[1];
@@ -1499,7 +1504,7 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
   try {
     if (inline) items = [fromFull(JSON.parse(inline.textContent), "")];
     else {
-      const res = await fetch("/reflections.json", { cache: "no-cache" });
+      const res = await fetch(BASE + "/reflections.json", { cache: "no-cache" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       items = ((await res.json()).reflections || []).map(x => Object.assign({}, x, { slug: String(x.slug) }));
     }
@@ -1507,7 +1512,7 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
     try { const r = await fetch("reflection.json", { cache: "no-store" }); if (!r.ok) throw e; items = [fromFull(await r.json(), pathSlug || "")]; }
     catch (e2) { app.innerHTML = '<p style="padding:24px">The Reflections could not be loaded: ' + esc(e.message) + '</p>'; return; }
   }
-  const full = it => it.full || (it.full = fetch(`/r/${encodeURIComponent(it.slug)}/reflection.json`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }));
+  const full = it => it.full || (it.full = fetch(`${BASE}/r/${encodeURIComponent(it.slug)}/reflection.json`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }));
   const isTallied = st => GODS.every(g => st && (st[g] === "embraces" || st[g] === "opposes"));
 
   // Balance of the gods: Framoid's balance from the page (Studio preview: <script id="balance">, which also hides the
@@ -1515,7 +1520,7 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
   let balFixed = false;
   const balEl = document.getElementById("balance");
   if (balEl) { try { const b = JSON.parse(balEl.textContent); FB.setMaster(b.weights || b); balFixed = !!b.fixed; } catch (e) {} }
-  else if (ONSITE) FB.loadMaster("/balance.json");
+  else if (ONSITE) FB.loadMaster(BASE + "/balance.json");
   document.body.classList.toggle("studio", balFixed);
   const fmtDate = d => d ? new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
 
@@ -1609,12 +1614,12 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
     BAR.setReflection({ slug: inline ? "" : it.slug, title: pageTitle(it) });
     if (ONSITE) {
       document.title = pageTitle(it);
-      const path = `/r/${encodeURIComponent(it.slug)}/`;
+      const path = `${BASE}/r/${encodeURIComponent(it.slug)}/`;
       if (location.pathname !== path) { try { history.replaceState(null, "", path + location.hash); } catch (e) {} }
     }
     [i, i + 1, i - 1].forEach(j => items[j] && fillBg(j));
   }
-  const pageTitle = it => it.number && it.number.toLowerCase() !== "sample" ? `Framoid Reflection ${it.number}: ${it.title}` : `Framoid Reflection: ${it.title}`;
+  const pageTitle = it => it.number && it.number.toLowerCase() !== "sample" ? `Pantheon Reflection ${it.number}: ${it.title}` : `Pantheon Reflection: ${it.title}`;
   function fillBg(j) {
     const it = items[j]; if (it.bgDone) return; it.bgDone = true;
     full(it).then(R => { const slot = feed.querySelector(`.item[data-i="${j}"] .bg-slot`); if (slot) slot.outerHTML = bgHtml(R); }).catch(() => { it.bgDone = false; });

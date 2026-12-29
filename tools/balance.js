@@ -10,6 +10,8 @@
 (function () {
   "use strict";
   if (window.FramoidBalance) return;
+  // Where the Pantheon app lives on its domain; every link and data path starts with it (tools/publish.py has the same).
+  window.FRAMOID_BASE = "/pantheon";
   const GODS = ["rodim", "mir", "idrom", "aromi", "ora", "doria"];
   const NAME = { rodim: "Rodim", aromi: "Aromi", mir: "Mir", ora: "Ora", idrom: "Idrom", doria: "Doria" };
   const ANG = { rodim: -150, mir: -90, idrom: -30, aromi: 30, ora: 90, doria: 150 }; // as on the Subject dial

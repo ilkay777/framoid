@@ -23,23 +23,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Publish the inbox and rebuild every page from the template
+      - name: Move anything in the inbox into r/
         run: |
-          if ls inbox/*.json >/dev/null 2>&1; then python3 tools/publish.py inbox; fi
-          python3 tools/publish.py rebuild
-          if [ -n "$(git status --porcelain)" ]; then
+          if ls inbox/*.json >/dev/null 2>&1; then
+            python3 tools/publish.py inbox
             git config user.name "framoid-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git commit -m "Publish inbox / rebuild pages from template"
+            git add -A r inbox
+            git commit -m "Publish inbox"
             git push
-          else
-            echo "Nothing to commit"
           fi
+
+      - name: Check everything and build the site
+        run: python3 tools/publish.py build _site
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
