@@ -15,5 +15,5 @@
 - Visible framoid.com changes need before/after screenshots and Ilkay's OK before pushing to main; a `git worktree` of HEAD served on a second port gives the "before". Bug fixes go live directly.
 - Check deploys with `gh run list -R ilkay777/framoid`. For live checks, add `?v=<commit>` to the URL to skip caches.
 - A Pages deploy can hang at `actions/deploy-pages` until its 10-minute timeout and block later runs (seen 2026-11-04). Once it times out, re-run only the newest run; each deploy publishes the whole site.
-- From a cloud sandbox, framoid.com, gstatic and the Pages API are blocked, and deleting a remote branch fails. Delete branches at github.com/ilkay777/framoid/branches.
+- From a cloud sandbox, framoid.com loads if the environment's network settings allow it (they did on 2026-12-29). www.gstatic.com (the Firebase scripts) and the Pages API are blocked, and deleting a remote branch fails. Delete branches at github.com/ilkay777/framoid/branches.
 - Firestore rules allow only known keys in `users/{uid}`. A new field first needs `firebase/firestore.rules` updated and then published in the Firebase console, which the Pantheon coordinator does.
