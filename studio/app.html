@@ -198,7 +198,7 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
 
 <script id="studio-files" type="application/json">{}</script>
 <!-- balance:start --><script id="fb-balance">
-/* Framoid balance: how much each god's Reading counts. Shared by framoid.com (home and every Reflection
+/* Framoid balance: how much each god's Reading counts. Shared by the site (home and every Reflection
    page) and the Studio; tools/sync_balance.py copies this file into each page between the balance markers.
    30 points are shared by the six gods, but no number is ever shown. On the dial, a god nearer Framoid
    counts more; pulling one in pushes the others out in proportion (one shared pool), and a god on the rim
@@ -210,8 +210,9 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
 (function () {
   "use strict";
   if (window.FramoidBalance) return;
-  // Where the Pantheon app lives on its domain; every link and data path starts with it (tools/publish.py has the same).
-  window.FRAMOID_BASE = "/pantheon";
+  // Folder the site lives in on its domain, empty for the root of pantheon.framoid.com; every link and data path starts
+  // with it (BASE in tools/publish.py is the same).
+  window.FRAMOID_BASE = "";
   const GODS = ["rodim", "mir", "idrom", "aromi", "ora", "doria"];
   const NAME = { rodim: "Rodim", aromi: "Aromi", mir: "Mir", ora: "Ora", idrom: "Idrom", doria: "Doria" };
   const ANG = { rodim: -150, mir: -90, idrom: -30, aromi: 30, ora: 90, doria: 150 }; // as on the Subject dial
@@ -584,7 +585,7 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
     scrim.className = "fb-scrim";
     scrim.innerHTML = `<div class="fb-sheet" role="dialog" aria-modal="true" aria-labelledby="fb-title">
       <h2 id="fb-title">${masterMode ? "Framoid's balance" : "Balance of the gods"}</h2>
-      <p>${masterMode ? "How much each god's Reading counts on framoid.com, unless a reader changes it." : "How much each god's Reading counts for you, on every page."} Pull a god toward the centre to give it more weight; the others make room.${masterMode ? " Framoid resets to equal weights." : " Framoid resets to Framoid's balance."}</p>
+      <p>${masterMode ? "How much each god's Reading counts on pantheon.framoid.com, unless a reader changes it." : "How much each god's Reading counts for you, on every page."} Pull a god toward the centre to give it more weight; the others make room.${masterMode ? " Framoid resets to equal weights." : " Framoid resets to Framoid's balance."}</p>
       <div class="fb-holder"></div>
       <div class="fb-row">${masterMode
         ? `<button type="button" data-fb="cancel">Cancel</button><button type="button" class="fb-primary" data-fb="save">Save and publish</button>`
@@ -1336,9 +1337,9 @@ textarea { flex: 1; resize: none; font: 15px/1.45 var(--text); color: var(--ink)
 <script>
 (() => {
   "use strict";
-  const REPO_NEW = "https://github.com/ilkay777/framoid/new/main/inbox";
-  const REPO_EDIT = "https://github.com/ilkay777/framoid/edit/main/r"; // a published page's own file
-  const SITE = "https://framoid.com/pantheon";
+  const REPO_NEW = "https://github.com/ilkay777/pantheon/new/main/inbox";
+  const REPO_EDIT = "https://github.com/ilkay777/pantheon/edit/main/r"; // a published page's own file
+  const SITE = "https://pantheon.framoid.com";
   const FIRST_NUMBER = 6; // Reflections 1-5 were made before the Studio
   const GODS = ["rodim", "aromi", "mir", "ora", "idrom", "doria"];
   const PAIRS = { decision_adaptation: ["rodim", "aromi"], mind_matter: ["mir", "ora"], structure_harmony: ["idrom", "doria"] };
@@ -1754,7 +1755,7 @@ Apply the instruction and follow every rule above. Change only what the instruct
   /* ---------- publishing ---------- */
   // Direct: the "GitHub" connector (GitHub's remote MCP server) commits r/<slug>/reflection.json to the
   // site repo in one push; the site's workflow checks and deploys it. By hand: the copy-and-commit steps.
-  const GH = { server: "GitHub", tool: "push_files", owner: "ilkay777", repo: "framoid", branch: "main" };
+  const GH = { server: "GitHub", tool: "push_files", owner: "ilkay777", repo: "pantheon", branch: "main" };
   const slugOf = it => String(it.number).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
   // Same test the site applies on every push (tools/publish.py check), so older Reflections (schema 3, no
   // Instruments) can be published too; problems() is the stricter test for newly written ones.
@@ -1806,7 +1807,7 @@ Apply the instruction and follow every rule above. Change only what the instruct
   function publishSheet() {
     const slug = slugOf(cur), again = cur.status === "sent";
     const json = JSON.stringify(withBackground(cur), null, 1);
-    sheet(`<h2>${again ? "Republish" : "Publish to framoid.com"}</h2>
+    sheet(`<h2>${again ? "Republish" : "Publish to pantheon.framoid.com"}</h2>
       <p class="muted small">Commits this Reflection to the site through your GitHub connector. No AI is used. The page goes live at ${esc(SITE)}/r/${esc(slug)}/ about two minutes later.${again ? " This replaces the live page." : ""}</p>
       <div id="p-status" class="note"></div>
       <div class="row"><button id="p-close">Close</button><button class="primary" id="p-go"${mcp ? "" : " disabled"}>${again ? "Republish" : "Publish now"}</button></div>
@@ -1842,7 +1843,7 @@ Apply the instruction and follow every rule above. Change only what the instruct
     const list = items.filter(publishable).sort((a, b) => (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0));
     if (!list.length) { sheet(`<h2>Publish</h2><p class="muted small">No written Reflections yet.</p><div class="row"><button id="b-close">Close</button></div>`); $("b-close").onclick = closeSheet; return; }
     sheet(`<h2>Publish</h2>
-      <p class="muted small">Choose Reflections to commit to framoid.com together, in one commit through your GitHub connector. Ones already on the site are replaced.</p>
+      <p class="muted small">Choose Reflections to commit to pantheon.framoid.com together, in one commit through your GitHub connector. Ones already on the site are replaced.</p>
       <div class="picks">${list.map(it => {
         const s = it.reflection.subject || {};
         return `<label class="pick"><input type="checkbox" value="${esc(it.id)}"${it.status === "sent" ? "" : " checked"}>
@@ -1941,7 +1942,7 @@ Apply the instruction and follow every rule above. Change only what the instruct
 
   function confirmDelete() {
     sheet(`<h2>Delete this ${cur.reflection ? "Reflection" : "session"}?</h2>
-      <p class="muted small">It is removed from the Studio. ${cur.status === "sent" ? "The copy on framoid.com stays until it is taken down there." : ""}</p>
+      <p class="muted small">It is removed from the Studio. ${cur.status === "sent" ? "The copy on pantheon.framoid.com stays until it is taken down there." : ""}</p>
       <div class="row"><button id="d-no">Cancel</button><button class="danger" id="d-yes">Delete</button></div>`);
     $("d-no").onclick = closeSheet;
     $("d-yes").onclick = async () => {
@@ -1953,7 +1954,7 @@ Apply the instruction and follow every rule above. Change only what the instruct
   $("bulk").onclick = () => { if (!busy) bulkSheet(); };
 
   /* ---------- Framoid's balance (master profile) ---------- */
-  // Kept in the Studio's database (settings/balance) and published as /pantheon/balance.json on framoid.com,
+  // Kept in the Studio's database (settings/balance) and published as /balance.json on pantheon.framoid.com,
   // where every page reads it; readers may then change it for themselves.
   const round = w => Object.fromEntries(GODS.map(g => [g, Math.round(w[g] * 1000) / 1000]));
   async function loadBalance() {

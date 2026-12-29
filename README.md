@@ -1,20 +1,21 @@
-# framoid.com
+# pantheon.framoid.com
 
-The public site of Framoid, served free by GitHub Pages. Every push to `main` runs `.github/workflows/publish.yml`, which checks everything, builds the site into `_site` and deploys it. A failed check deploys nothing, so the live site stays as it was.
+The public site of Pantheon: the Reflections, served free by GitHub Pages. Every push to `main` runs `.github/workflows/publish.yml`, which checks everything, builds the site into `_site` and deploys it. A failed check deploys nothing, so the live site stays as it was.
 
-| Address | Folder | What it is |
-| --- | --- | --- |
-| framoid.com | `front/` | The front page, as finished static files. For now it only opens Pantheon. `404.html` is the "not found" page. |
-| framoid.com/about/ | `about/` | The About app, as finished static files. Not there yet. |
-| framoid.com/pantheon/ | see below | Pantheon: the Reflections. |
+The front page, framoid.com, has its own repository.
 
-All parts share one address, so `front/` and `about/` may not load scripts from other sites. The build refuses them if they do.
+| Address | Built from |
+| --- | --- |
+| pantheon.framoid.com | `template/index.html`, starting at the newest Reflection |
+| pantheon.framoid.com/r/&lt;slug&gt;/ | `template/index.html` and `r/<slug>/reflection.json` |
+| pantheon.framoid.com/explore/ | `explore/index.html`, the list |
+| anything else | `app/404.html`, the "not found" page |
 
-## Pantheon
+## Folders
 
 - `r/<slug>/reflection.json`: one published Reflection. Reflections are written in the Framoid Studio (a claude.ai artifact); this repository only holds the published ones.
-- `template/index.html`: the reading app; every Pantheon page except Explore is built from it. `explore/index.html` is the list.
-- `app/`: icons, the link preview image and the web app manifest. `balance.json`: Framoid's balance of the gods.
+- `template/index.html`: the reading app; every page except Explore is built from it. `explore/index.html` is the list.
+- `app/`: icons, the link preview image, the web app manifest and the "not found" page, copied to the root of the site. `balance.json`: Framoid's balance of the gods.
 - `tools/`: the shared scripts and `publish.py`, which builds the site. `studio/`: source of the Studio. `firebase/`: a copy of the database rules.
 
 ## Publishing (no AI needed)

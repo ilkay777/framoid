@@ -1,4 +1,4 @@
-/* Framoid balance: how much each god's Reading counts. Shared by framoid.com (home and every Reflection
+/* Framoid balance: how much each god's Reading counts. Shared by the site (home and every Reflection
    page) and the Studio; tools/sync_balance.py copies this file into each page between the balance markers.
    30 points are shared by the six gods, but no number is ever shown. On the dial, a god nearer Framoid
    counts more; pulling one in pushes the others out in proportion (one shared pool), and a god on the rim
@@ -10,8 +10,9 @@
 (function () {
   "use strict";
   if (window.FramoidBalance) return;
-  // Where the Pantheon app lives on its domain; every link and data path starts with it (tools/publish.py has the same).
-  window.FRAMOID_BASE = "/pantheon";
+  // Folder the site lives in on its domain, empty for the root of pantheon.framoid.com; every link and data path starts
+  // with it (BASE in tools/publish.py is the same).
+  window.FRAMOID_BASE = "";
   const GODS = ["rodim", "mir", "idrom", "aromi", "ora", "doria"];
   const NAME = { rodim: "Rodim", aromi: "Aromi", mir: "Mir", ora: "Ora", idrom: "Idrom", doria: "Doria" };
   const ANG = { rodim: -150, mir: -90, idrom: -30, aromi: 30, ora: 90, doria: 150 }; // as on the Subject dial
@@ -384,7 +385,7 @@
     scrim.className = "fb-scrim";
     scrim.innerHTML = `<div class="fb-sheet" role="dialog" aria-modal="true" aria-labelledby="fb-title">
       <h2 id="fb-title">${masterMode ? "Framoid's balance" : "Balance of the gods"}</h2>
-      <p>${masterMode ? "How much each god's Reading counts on framoid.com, unless a reader changes it." : "How much each god's Reading counts for you, on every page."} Pull a god toward the centre to give it more weight; the others make room.${masterMode ? " Framoid resets to equal weights." : " Framoid resets to Framoid's balance."}</p>
+      <p>${masterMode ? "How much each god's Reading counts on pantheon.framoid.com, unless a reader changes it." : "How much each god's Reading counts for you, on every page."} Pull a god toward the centre to give it more weight; the others make room.${masterMode ? " Framoid resets to equal weights." : " Framoid resets to Framoid's balance."}</p>
       <div class="fb-holder"></div>
       <div class="fb-row">${masterMode
         ? `<button type="button" data-fb="cancel">Cancel</button><button type="button" class="fb-primary" data-fb="save">Save and publish</button>`

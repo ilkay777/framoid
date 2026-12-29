@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pantheon Reflection</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="icon" href="/pantheon/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/pantheon/favicon.png" type="image/png" sizes="64x64">
-<link rel="apple-touch-icon" href="/pantheon/apple-touch-icon.png">
-<link rel="manifest" href="/pantheon/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Pantheon">
 <style>
 /* Layout: one screen. Home is an endless feed of Reflections (one per swipe) with the dial fixed beneath it;
@@ -325,7 +325,7 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
 <div class="bg" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div></div>
 <div class="app" id="app"></div>
 <!-- balance:start --><script id="fb-balance">
-/* Framoid balance: how much each god's Reading counts. Shared by framoid.com (home and every Reflection
+/* Framoid balance: how much each god's Reading counts. Shared by the site (home and every Reflection
    page) and the Studio; tools/sync_balance.py copies this file into each page between the balance markers.
    30 points are shared by the six gods, but no number is ever shown. On the dial, a god nearer Framoid
    counts more; pulling one in pushes the others out in proportion (one shared pool), and a god on the rim
@@ -337,8 +337,9 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
 (function () {
   "use strict";
   if (window.FramoidBalance) return;
-  // Where the Pantheon app lives on its domain; every link and data path starts with it (tools/publish.py has the same).
-  window.FRAMOID_BASE = "/pantheon";
+  // Folder the site lives in on its domain, empty for the root of pantheon.framoid.com; every link and data path starts
+  // with it (BASE in tools/publish.py is the same).
+  window.FRAMOID_BASE = "";
   const GODS = ["rodim", "mir", "idrom", "aromi", "ora", "doria"];
   const NAME = { rodim: "Rodim", aromi: "Aromi", mir: "Mir", ora: "Ora", idrom: "Idrom", doria: "Doria" };
   const ANG = { rodim: -150, mir: -90, idrom: -30, aromi: 30, ora: 90, doria: 150 }; // as on the Subject dial
@@ -711,7 +712,7 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
     scrim.className = "fb-scrim";
     scrim.innerHTML = `<div class="fb-sheet" role="dialog" aria-modal="true" aria-labelledby="fb-title">
       <h2 id="fb-title">${masterMode ? "Framoid's balance" : "Balance of the gods"}</h2>
-      <p>${masterMode ? "How much each god's Reading counts on framoid.com, unless a reader changes it." : "How much each god's Reading counts for you, on every page."} Pull a god toward the centre to give it more weight; the others make room.${masterMode ? " Framoid resets to equal weights." : " Framoid resets to Framoid's balance."}</p>
+      <p>${masterMode ? "How much each god's Reading counts on pantheon.framoid.com, unless a reader changes it." : "How much each god's Reading counts for you, on every page."} Pull a god toward the centre to give it more weight; the others make room.${masterMode ? " Framoid resets to equal weights." : " Framoid resets to Framoid's balance."}</p>
       <div class="fb-holder"></div>
       <div class="fb-row">${masterMode
         ? `<button type="button" data-fb="cancel">Cancel</button><button type="button" class="fb-primary" data-fb="save">Save and publish</button>`
@@ -1490,8 +1491,9 @@ button.chip:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 var(-
   const FB = window.FramoidBalance;
 
   /* ---------- data ---------- */
-  // Under framoid.com/pantheon/ (BASE) every page is this app: BASE/ starts at the newest Reflection, BASE/r/<slug>/ at
-  // that one. The feed comes from BASE/reflections.json; each Reflection's full text from BASE/r/<slug>/reflection.json.
+  // On the site (BASE is its folder on the domain, empty at the root) every page is this app: BASE/ starts at the newest
+  // Reflection, BASE/r/<slug>/ at that one. The feed comes from BASE/reflections.json; each Reflection's full text from
+  // BASE/r/<slug>/reflection.json.
   // The Studio (and the template preview) put one Reflection inline: <script id="reflection" type="application/json">.
   const BASE = window.FRAMOID_BASE || "";
   const inline = document.getElementById("reflection");

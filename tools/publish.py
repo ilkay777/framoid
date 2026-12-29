@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the public site framoid.com and publish Reflections (Pantheon).
+"""Build the public site pantheon.framoid.com and publish Reflections.
 
 Usage:
   python3 tools/publish.py build [OUT]                   # check everything and build the whole site into OUT (default _site)
@@ -7,13 +7,11 @@ Usage:
   python3 tools/publish.py remove SLUG                   # take one Reflection off the site
   python3 tools/publish.py inbox                         # move every inbox/*.json into r/ (used by GitHub Actions)
 
-The site has three parts, built together and deployed as one:
-  /            front/   the front page, as finished static files (404.html is the "not found" page)
-  /about/      about/   the About app, as finished static files (optional)
-  /pantheon/   Pantheon, built here from template/, explore/, app/, balance.json and r/<slug>/reflection.json
+The site is built from template/, explore/, app/ (icons, web app manifest, 404.html), balance.json and
+r/<slug>/reflection.json, and served at the root of its domain.
 
 Each Reflection lives in r/<slug>/reflection.json; the slug is its "number", lower-cased ("7", "sample").
-Pages and the list (pantheon/reflections.json) are built, never committed.
+Pages and the list (reflections.json) are built, never committed.
 """
 import html, json, re, shutil, sys
 from pathlib import Path
@@ -21,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "template" / "index.html"
 R = ROOT / "r"
-SITE, BASE = "https://framoid.com", "/pantheon"  # BASE: the same as window.FRAMOID_BASE in tools/balance.js
+SITE, BASE = "https://pantheon.framoid.com", ""  # BASE: a folder like "/x", or empty for the root; the same as window.FRAMOID_BASE in tools/balance.js
 GODS = ["rodim", "aromi", "mir", "ora", "idrom", "doria"]
 
 
@@ -117,23 +115,6 @@ def manifest(all_):
     return items
 
 
-def static_part(name, out, reserved=()):
-    """Copy a finished static part (front/ or about/). It must have a page and load no scripts from other sites, because
-    all parts share one address and so the browser storage that holds Pantheon readers' sign-in."""
-    src = ROOT / name
-    if not (src / "index.html").exists():
-        sys.exit(f"{name}/index.html is missing")
-    for r in reserved:
-        if (src / r).exists():
-            sys.exit(f"{name}/{r} would replace another part of the site")
-    for f in src.rglob("*"):
-        if f.suffix.lower() in (".html", ".js", ".mjs", ".svg"):
-            t = f.read_text(encoding="utf-8")
-            if re.search(r"""<script[^>]*\ssrc\s*=\s*["']?\s*(https?:)?//|\b(import|from|importScripts)\b\s*\(?\s*["'`](https?:)?//""", t, re.I):
-                sys.exit(f"{f.relative_to(ROOT)}: loads a script from another site")
-    shutil.copytree(src, out, dirs_exist_ok=True)
-
-
 def build(out):
     all_ = reflections()
     try:
@@ -141,20 +122,16 @@ def build(out):
         assert isinstance(weights, dict)
     except Exception as e:
         sys.exit(f"balance.json: not a balance ({e!r})")
-    if out.exists() and any(out.iterdir()) and not (out / "pantheon" / "reflections.json").exists():
+    if out.exists() and any(out.iterdir()) and not (out / BASE.strip("/") / "reflections.json").exists():
         sys.exit(f"{out} is not an earlier build; not replacing it")
     # Build beside it and swap at the end, so a failed check leaves nothing half-built.
     final, out = out, out.with_name(out.name + ".tmp")
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    static_part("front", out, reserved=("about", "pantheon"))
-    if (ROOT / "about").exists():
-        static_part("about", out / "about")
-
     shutil.copyfile(ROOT / "CNAME", out / "CNAME")
 
     app = out / BASE.strip("/")
-    shutil.copytree(ROOT / "app", app)  # icons, preview image, web app manifest
+    shutil.copytree(ROOT / "app", app, dirs_exist_ok=True)  # icons, preview image, web app manifest, 404.html
     shutil.copyfile(ROOT / "balance.json", app / "balance.json")
     items = manifest(all_)
     (app / "reflections.json").write_text(json.dumps({"reflections": items}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -172,7 +149,7 @@ def build(out):
         (folder / "index.html").write_text(page(title_of(data), data["subject"].get("statement") or about, f"/r/{slug}/"), encoding="utf-8")
     shutil.rmtree(final, ignore_errors=True)
     out.rename(final)
-    print(f"built {final}: front page, {'About, ' if (ROOT / 'about').exists() else ''}Pantheon with {len(items)} Reflection(s)")
+    print(f"built {final}: {len(items)} Reflection(s)")
 
 
 def add(src):
